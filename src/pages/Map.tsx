@@ -70,6 +70,10 @@ const ALL_ROOMS: {
   // ── Hotel 1F — other rooms ──
   { name: 'Innovation Room',        zh: '創新室',         floor: '1F', tab: 'hotel',      x: 63, y: 43 },
   { name: 'Inspiration',            zh: '靈感廳',         floor: '1F', tab: 'hotel',      x: 60, y: 40 },
+  { name: 'Perfection Boardroom',   zh: '祷告室',         floor: '1F', tab: 'hotel',      x: 88, y: 36 },
+  { name: 'Imagination',            zh: '育嬰室',         floor: '1F', tab: 'hotel',      x: 76, y: 32 },
+  { name: 'Connection',             zh: '連接廳',         floor: '1F', tab: 'hotel',      x: 76, y: 27 },
+  { name: 'Knowledge',              zh: '知識廳',         floor: '1F', tab: 'hotel',      x: 88, y: 41 },
   // ── Hotel 2F — Utopia sub-sections ──
   { name: 'Utopia Ballroom',        zh: '烏托邦宴會廳',   floor: '2F', tab: 'hotel',      x: 22, y: 65 },
   { name: 'Utopia A',               zh: '烏托邦 A',       floor: '2F', tab: 'hotel',      x: 29, y: 70 },
