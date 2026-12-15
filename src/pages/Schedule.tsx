@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { Loader2, MapPin, User, Users, X, Clock, Star } from 'lucide-react'
 import { scheduleApi, linkedSpeakerIds, type CampSession, type EventProgram } from '../api/client'
 import { useAuth } from '../auth-context'
@@ -203,10 +204,14 @@ function SessionDetailSheet({ session: s, onClose, onSignup, onUnsignup, loading
 
           {/* Location */}
           {s.location && (
-            <div className="flex items-center gap-2 mt-2">
-              <MapPin size={13} style={{ color: 'var(--text-dim)' }} />
-              <span className="text-sm" style={{ color: 'var(--text-mid)' }}>{s.location}</span>
-            </div>
+            <Link
+              to={`/map?room=${encodeURIComponent(s.location)}`}
+              className="flex items-center gap-2 mt-2 w-fit"
+              style={{ color: 'var(--accent)', textDecoration: 'none' }}
+            >
+              <MapPin size={13} style={{ flexShrink: 0 }} />
+              <span className="text-sm font-semibold hover:underline">{s.location}</span>
+            </Link>
           )}
 
           {/* Capacity */}
@@ -490,9 +495,14 @@ function SessionRow({ session: s, onSignup, onUnsignup, onSelect, loading, isLas
               />
             )}
             {s.location && (
-              <span className="flex items-center gap-1 text-xs" style={{ color: 'var(--text-dim)' }}>
+              <Link
+                to={`/map?room=${encodeURIComponent(s.location)}`}
+                onClick={e => e.stopPropagation()}
+                className="flex items-center gap-1 text-xs hover:underline"
+                style={{ color: 'var(--accent)' }}
+              >
                 <MapPin size={10} className="shrink-0" />{s.location}
-              </span>
+              </Link>
             )}
           </div>
         )}
