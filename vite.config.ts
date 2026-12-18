@@ -42,7 +42,7 @@ export default defineConfig({
               if (request.method !== 'GET') return false
               if (!url.pathname.startsWith('/api/')) return false
               const excluded = ['/api/conference/login', '/api/conference/otp/', '/api/conference/switch-member',
-                '/api/conference/my/']
+                '/api/conference/my/', '/api/conference/me']
               return !excluded.some(p => url.pathname.startsWith(p))
             },
             handler: 'NetworkFirst' as const,

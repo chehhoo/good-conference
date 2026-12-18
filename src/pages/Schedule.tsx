@@ -60,7 +60,7 @@ function overlaps(a: CampSession, b: CampSession) {
     new Date(a.endTime) > new Date(b.startTime)
 }
 
-function SessionDetailSheet({ session: s, onClose, onSignup, onUnsignup, loading, allSessions, initialRating, initialComment, onRated }: {
+export function SessionDetailSheet({ session: s, onClose, onSignup, onUnsignup, loading, allSessions, initialRating, initialComment, onRated }: {
   session: CampSession
   onClose: () => void
   onSignup: (id: number) => void

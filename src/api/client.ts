@@ -105,7 +105,7 @@ export const conferenceApi = {
       .then(r => r.data),
 
   me: () =>
-    api.get<StoredPerson>('/conference/me').then(r => r.data),
+    api.get<StoredPerson & { checkedIn?: boolean }>('/conference/me').then(r => r.data),
 
   switchMember: (personId: number) =>
     api.post<{ token: string; person: StoredPerson }>('/conference/switch-member', { personId })
