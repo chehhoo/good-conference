@@ -75,6 +75,13 @@ export default function Dashboard() {
     try { return !!localStorage.getItem(CHECKIN_KEY) } catch { return false }
   })
   const [checkinLoading, setCheckinLoading] = useState(false)
+  // The server also knows about desk, meal-scan and other-device check-ins
+  const { data: meNow, isLoading: meLoading } = useQuery({
+    queryKey: ['conference-me', personId],
+    queryFn: conferenceApi.me,
+    staleTime: 30_000,
+    retry: false,
+  })
 
   async function handleSelfCheckin() {
     setCheckinLoading(true)
@@ -181,12 +188,13 @@ export default function Dashboard() {
     ? Math.ceil((firstSessionTime - now) / (24 * 60 * 60 * 1000))
     : null
 
-  // Show self-checkin banner only during conference dates (first session start → last session end)
+  // Self-checkin banner covers whole conference days, so early arrivals see it before the first session
   const lastSessionTime = sessions.length > 0
     ? Math.max(...sessions.map(s => new Date(s.endTime).getTime()))
     : null
   const duringConference = firstSessionTime != null && lastSessionTime != null
-    && now >= firstSessionTime && now <= lastSessionTime
+    && now >= new Date(firstSessionTime).setHours(0, 0, 0, 0)
+    && now <= new Date(lastSessionTime).setHours(23, 59, 59, 999)
 
   return (
     <>
@@ -242,7 +250,7 @@ export default function Dashboard() {
         <InstallBanner />
 
         {/* ── Self check-in banner ── */}
-        {duringConference && !selfCheckedIn && (
+        {duringConference && !selfCheckedIn && !meLoading && !meNow?.checkedIn && (
           <div className="rounded-2xl p-4 flex items-center gap-3 border"
             style={{ background: 'var(--surface)', borderColor: 'var(--green)' }}>
             <div className="text-2xl select-none" aria-hidden>👋</div>

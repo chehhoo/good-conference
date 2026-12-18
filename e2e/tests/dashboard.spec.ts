@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { mockAll, seedAuth } from '../fixtures/mock-api'
-import { TEST_SESSIONS } from '../fixtures/test-data'
+import { TEST_PERSON, TEST_SESSIONS } from '../fixtures/test-data'
 
 test.describe('Dashboard', () => {
   test.beforeEach(async ({ page }) => {
@@ -47,6 +47,29 @@ test.describe('Dashboard', () => {
     await page.goto('/')
     await page.getByRole('button', { name: /全部/ }).click()
     await page.waitForURL('/schedule')
+  })
+
+  test('check-in card covers whole conference days only', async ({ page }) => {
+    const card = page.getByRole('button', { name: /我到了/ })
+    // Test sessions run 08-01 09:00 to 08-02 21:00
+    for (const shown of ['2026-08-01T07:00:00', '2026-08-02T23:00:00']) {
+      await page.goto(`/?mockDate=${shown}`)
+      await expect(card).toBeVisible()
+    }
+    for (const hidden of ['2026-07-31T23:00:00', '2026-08-03T01:00:00']) {
+      await page.goto(`/?mockDate=${hidden}`)
+      await expect(page.getByRole('button', { name: /顯示大碼/ })).toBeVisible()
+      await expect(card).toBeHidden()
+    }
+  })
+
+  test('check-in card is hidden once the server says they are checked in', async ({ page }) => {
+    await page.route('**/api/conference/me', route => route.fulfill({ json: { ...TEST_PERSON, checkedIn: true } }))
+    const answered = page.waitForResponse('**/api/conference/me')
+    await page.goto('/?mockDate=2026-08-01T10:00:00')
+    await answered
+    await expect(page.getByText('今日餐食')).toBeVisible()
+    await expect(page.getByRole('button', { name: /我到了/ })).toBeHidden()
   })
 
   test('tapping a session name opens its detail sheet', async ({ page }) => {
