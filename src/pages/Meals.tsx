@@ -228,6 +228,7 @@ export default function Meals() {
     queryKey: ['my-meal-scans', personId],
     queryFn: myApi.mealScans,
     staleTime: 30_000,
+    refetchInterval: 30_000,
     retry: false,
   })
 

@@ -10,6 +10,7 @@ import BadgeOverlay from '../components/BadgeOverlay'
 import { InstallBanner } from '../components/InstallBanner'
 import SpeakerSheet from '../components/SpeakerSheet'
 import { HotelCard } from '../components/HotelCard'
+import { SessionDetailSheet } from './Schedule'
 
 const MEAL_SLOTS: { key: keyof MealDay; zh: string; en: string; icon: string }[] = [
   { key: 'breakfast', zh: '早餐', en: 'Breakfast', icon: '🌅' },
@@ -99,8 +100,18 @@ export default function Dashboard() {
     queryKey: ['my-meal-scans', personId],
     queryFn: myApi.mealScans,
     staleTime: 30_000,
+    refetchInterval: 30_000,
     retry: false,
   })
+
+  const [detailId, setDetailId] = useState<number | null>(null)
+  const detailSession = sessions.find(s => s.id === detailId) ?? null
+  const { data: myRatings } = useQuery({
+    queryKey: ['my-ratings', personId],
+    queryFn: scheduleApi.myRatings,
+    staleTime: 60_000,
+  })
+  const detailRating = myRatings?.find(r => r.sessionId === detailId)
 
   const [pendingId, setPendingId] = useState<number | null>(null)
   const signup = useMutation({
@@ -281,9 +292,9 @@ export default function Dashboard() {
                   {fmt(liveSession.startTime)} – {fmt(liveSession.endTime)}
                 </span>
               </div>
-              <div className="font-black leading-tight mb-1" style={{ color: 'var(--text)', fontSize: 18 }}>
+              <button onClick={() => setDetailId(liveSession.id)} className="block text-left font-black leading-tight mb-1 hover:underline" style={{ color: 'var(--text)', fontSize: 18 }}>
                 {primary(liveSession.title, liveSession.titleEng)}
-              </div>
+              </button>
               {secondary(liveSession.title, liveSession.titleEng) && (
                 <div className="text-sm mb-1" style={{ color: 'var(--text-dim)' }}>
                   {secondary(liveSession.title, liveSession.titleEng)}
@@ -342,9 +353,9 @@ export default function Dashboard() {
                   : untilLabel(nextSession.startTime)}
               </span>
             </div>
-            <div className="font-black leading-tight mb-1" style={{ color: 'var(--text)', fontSize: 18 }}>
+            <button onClick={() => setDetailId(nextSession.id)} className="block text-left font-black leading-tight mb-1 hover:underline" style={{ color: 'var(--text)', fontSize: 18 }}>
               {primary(nextSession.title, nextSession.titleEng)}
-            </div>
+            </button>
             {secondary(nextSession.title, nextSession.titleEng) && (
               <div className="text-sm mb-1" style={{ color: 'var(--text-dim)' }}>
                 {secondary(nextSession.title, nextSession.titleEng)}
@@ -526,6 +537,7 @@ export default function Dashboard() {
                       loading={pendingId === s.id}
                       onSignup={() => signup.mutate(s.id)}
                       onUnsignup={() => unsignup.mutate(s.id)}
+                      onSelect={() => setDetailId(s.id)}
                       isLast={i === arr.length - 1}
                       isLive={isLive}
                       now={now}
@@ -537,16 +549,31 @@ export default function Dashboard() {
           })()}
         </div>
       </div>
+      {detailSession && (
+        <SessionDetailSheet
+          key={`${detailSession.id}-${detailRating?.rating ?? 0}`}
+          session={detailSession}
+          onClose={() => setDetailId(null)}
+          onSignup={id => signup.mutate(id)}
+          onUnsignup={id => unsignup.mutate(id)}
+          loading={pendingId === detailSession.id}
+          allSessions={sessions}
+          initialRating={detailRating?.rating}
+          initialComment={detailRating?.comment}
+          onRated={() => qc.invalidateQueries({ queryKey: ['my-ratings', personId] })}
+        />
+      )}
     </>
   )
 }
 
 const GOING_TYPES = new Set(['WORKSHOP', 'GENERAL', 'PLENARY', 'WORSHIP'])
 
-function DashSessionRow({ session: s, onSignup, onUnsignup, loading, isLast, isLive, now }: {
+function DashSessionRow({ session: s, onSignup, onUnsignup, onSelect, loading, isLast, isLive, now }: {
   session: CampSession
   onSignup: () => void
   onUnsignup: () => void
+  onSelect: () => void
   loading: boolean
   isLast: boolean
   isLive: boolean
@@ -614,10 +641,10 @@ function DashSessionRow({ session: s, onSignup, onUnsignup, loading, isLast, isL
           )}
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-semibold leading-snug"
+          <button onClick={onSelect} className="font-semibold leading-snug text-left hover:underline"
             style={{ color: isOther ? 'var(--text-dim)' : 'var(--text)', fontSize: 14 }}>
             {primary(s.title, s.titleEng)}
-          </span>
+          </button>
           {canGo && !atCapacity && (
             s.signedUp ? (
               <button disabled={loading} onClick={onUnsignup}
