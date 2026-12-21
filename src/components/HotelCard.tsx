@@ -16,10 +16,11 @@ const HOTEL = {
 const ROOMS: { zh: string; en: string; location: string; floor: string }[] = [
   { zh: '大會主場',   en: 'Main Session',    location: 'Schaumburg Ballroom',      floor: '1F' },
   { zh: '早午晚餐',   en: 'Meals',           location: 'Adventure Hall',           floor: '1F' },
-  { zh: '工作坊',     en: 'Workshops',       location: 'Schaumburg / Utopia / Euphoria', floor: '1F–2F' },
+  { zh: '工作坊',     en: 'Workshops',       location: 'Schaumburg / Nirvana A / Utopia / Euphoria', floor: '1F–2F' },
   { zh: '恩典大會',   en: 'Grace Conf.',     location: 'Utopia Ballroom',          floor: '2F' },
-  { zh: '佈道會',     en: 'Evangelistic',    location: 'Nirvana ABC',              floor: '2F' },
-  { zh: '晚間禱告',   en: 'Prayer Vigil',    location: 'Innovation Room',          floor: '1F' },
+  { zh: '恩典用餐',   en: 'Grace Meals',     location: 'Discovery Hall',           floor: '1F' },
+  { zh: '佈道會',     en: 'Evangelistic',    location: 'Utopia',                   floor: '2F' },
+  { zh: '守望禱告',   en: 'Prayer Room',     location: 'Perfection Boardroom',     floor: '1F' },
 ]
 // ───────────────────────────────────────────────────────────────────────────
 
@@ -89,7 +90,7 @@ export function HotelCard() {
                     style={{ color: 'var(--text)' }}
                   >
                     <MapPin size={10} className="shrink-0" style={{ color: 'var(--accent)' }} />
-                    <span className="truncate">{r.location}</span>
+                    <span className="min-w-0">{r.location}</span>
                     <span className="shrink-0 ml-auto text-xs px-1.5 py-0.5 rounded"
                       style={{ background: 'var(--border)', color: 'var(--text-dim)' }}>
                       {r.floor}
