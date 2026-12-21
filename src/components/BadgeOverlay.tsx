@@ -44,7 +44,7 @@ export default function BadgeOverlay({ uid, displayName, onClose }: {
         <QRCode value={uid} size={Math.min(window.innerWidth - 80, 300)} />
       </div>
       <div className="text-center px-6">
-        <p className="font-black text-4xl tracking-tight leading-none" style={{ color: '#111111' }}>{displayName}</p>
+        <p translate="no" className="font-black text-4xl tracking-tight leading-none" style={{ color: '#111111' }}>{displayName}</p>
         <p className="mt-2 text-sm font-medium" style={{ color: '#999999' }}>出示此碼給工作人員 · Show to staff</p>
       </div>
       <p className="absolute bottom-8 text-xs font-semibold tracking-widest uppercase" style={{ color: 'rgba(0,0,0,0.25)' }}>
