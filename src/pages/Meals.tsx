@@ -4,6 +4,7 @@ import { usePageTitle } from '../hooks/usePageTitle'
 import { myApi, scheduleApi, type MealDay, type MealScanRecord, type FamilyMember } from '../api/client'
 import { useAuth } from '../auth-context'
 import { useLang } from '../lang-context'
+import { personNames } from '../utils/personName'
 
 const MEAL_SLOTS: { key: keyof MealDay; zh: string; en: string; emoji: string }[] = [
   { key: 'breakfast', zh: '早餐', en: 'Breakfast', emoji: '🌅' },
@@ -15,11 +16,6 @@ function fmtDayHeader(iso: string, day: number) {
   const date = new Date(iso)
   const dateStr = date.toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric', weekday: 'short' })
   return `${dateStr} · DAY ${day}`
-}
-
-function memberShortName(m: FamilyMember) {
-  if (m.chineseName) return m.chineseName
-  return m.firstName || `${m.firstName} ${m.lastName}`.trim()
 }
 
 function fmtTime(iso: string) {
@@ -78,7 +74,7 @@ function DayCard({
   members: FamilyMember[]
   scansBySlot: Map<string, MealScanRecord[]>
 }) {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const slots = daySlots(day, members)
 
 
@@ -133,6 +129,7 @@ function DayCard({
       <div className="px-4 space-y-1">
         {members.map(m => {
           const memberTotal = slots.filter(({ key }) => m.meals?.[String(day)]?.[key] === true).length
+          const { name, otherName } = personNames(m, lang)
           return (
             <div key={m.id} className="grid items-center py-1.5 border-t"
               style={{
@@ -145,13 +142,13 @@ function DayCard({
                   <span className="text-[9px] px-1 py-0.5 rounded font-bold shrink-0"
                     style={{ background: 'var(--accent)', color: '#fff' }}>{t('我', 'Me')}</span>
                 )}
-                <div className="min-w-0">
+                <div className="min-w-0" translate="no">
                   <div className="text-sm font-semibold truncate" style={{ color: 'var(--text)' }}>
-                    {memberShortName(m)}
+                    {name}
                   </div>
-                  {m.chineseName && (m.firstName || m.lastName) && (
+                  {otherName && (
                     <div className="text-[10px] truncate leading-tight" style={{ color: 'var(--text-dim)' }}>
-                      {`${m.firstName ?? ''} ${m.lastName ?? ''}`.trim()}
+                      {otherName}
                     </div>
                   )}
                 </div>
