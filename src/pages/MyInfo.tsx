@@ -9,6 +9,7 @@ import { usePageTitle } from '../hooks/usePageTitle'
 import { myApi, scheduleApi, conferenceApi, type FamilyMember, type MealDay, type CampSession } from '../api/client'
 import { useAuth } from '../auth-context'
 import { useLang } from '../lang-context'
+import { personNames } from '../utils/personName'
 import { InstallSettingsCard } from '../components/InstallBanner'
 import ShareModal from '../components/ShareModal'
 
@@ -172,9 +173,8 @@ function HeroCard({
   dayDateMap: Map<number, string>
   navigate: (path: string) => void
 }) {
-  const { t } = useLang()
-  const displayName = member.chineseName || `${member.firstName} ${member.lastName}`
-  const engName = member.chineseName ? `${member.firstName} ${member.lastName}` : null
+  const { t, lang } = useLang()
+  const { name: displayName, otherName } = personNames(member, lang)
   const churchName = member.church
     ? (member.church.nameChn ?? member.church.nameEng ?? null)
     : null
@@ -194,11 +194,11 @@ function HeroCard({
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-xl font-black leading-tight" style={{ color: 'var(--text)' }}>{displayName}</h2>
+              <h2 translate="no" className="text-xl font-black leading-tight" style={{ color: 'var(--text)' }}>{displayName}</h2>
               <span className="text-[10px] px-1.5 py-0.5 rounded-full font-bold"
                 style={{ background: 'var(--accent)', color: '#fff' }}>{t('我', 'Me')}</span>
             </div>
-            {engName && <p className="text-sm" style={{ color: 'var(--text-dim)' }}>{engName}</p>}
+            {otherName && <p translate="no" className="text-sm" style={{ color: 'var(--text-dim)' }}>{otherName}</p>}
             <div className="flex items-center gap-2 mt-0.5 flex-wrap">
               {member.gender && (
                 <span className="text-xs" style={{ color: 'var(--text-dim)' }}>
@@ -324,10 +324,9 @@ function FamilyRow({ member, onSwitch, switching, canSwitch, dayDateMap }: {
   canSwitch?: boolean
   dayDateMap: Map<number, string>
 }) {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const [expanded, setExpanded] = useState(false)
-  const displayName = member.chineseName || `${member.firstName} ${member.lastName}`
-  const engName = member.chineseName ? `${member.firstName} ${member.lastName}` : null
+  const { name: displayName, otherName } = personNames(member, lang)
   const hasMeals = !!member.meals && Object.values(member.meals).some(d => MEAL_KEYS.some(k => d[k] === true))
   const hasExtra = hasMeals || !!member.lodging?.status
 
@@ -340,7 +339,7 @@ function FamilyRow({ member, onSwitch, switching, canSwitch, dayDateMap }: {
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="font-semibold text-sm" style={{ color: 'var(--text)' }}>{displayName}</span>
+            <span translate="no" className="font-semibold text-sm" style={{ color: 'var(--text)' }}>{displayName}</span>
             {member.programName && (
               <span className="text-[10px] px-1.5 py-0.5 rounded-full font-semibold"
                 style={{ background: 'var(--gold-dim)', color: 'var(--gold)' }}>
@@ -348,7 +347,7 @@ function FamilyRow({ member, onSwitch, switching, canSwitch, dayDateMap }: {
               </span>
             )}
           </div>
-          {engName && <p className="text-xs" style={{ color: 'var(--text-dim)' }}>{engName}</p>}
+          {otherName && <p translate="no" className="text-xs" style={{ color: 'var(--text-dim)' }}>{otherName}</p>}
           <div className="flex items-center gap-1.5 mt-0.5">
             {member.gender && <span className="text-[11px]" style={{ color: 'var(--text-dim)' }}>{t(GENDER_LABELS_ZH[member.gender] ?? member.gender, GENDER_LABELS_EN[member.gender] ?? member.gender)}</span>}
             {member.ageCode && <span className="text-[11px]" style={{ color: 'var(--text-dim)' }}>· {t(AGE_LABELS_ZH[member.ageCode] ?? member.ageCode, AGE_LABELS_EN[member.ageCode] ?? member.ageCode)}</span>}

@@ -129,11 +129,25 @@ export default function Login() {
         <img
           src="/login-bg.webp"
           alt=""
+          className="lg:hidden"
           style={{
             position: 'absolute', inset: 0,
             width: '100%', height: '100%',
             objectFit: 'cover',
             objectPosition: 'center top',
+          }}
+        />
+        {/* Wide screens: stretched to full width the cross ends up behind the form, so show the whole steeple
+            to its left, over a backdrop made from the steeple-free sky at the photo's left edge. */}
+        <div className="hidden lg:block absolute inset-0"
+          style={{ background: 'url(/login-bg.webp) left top / 300% auto' }} />
+        <img
+          src="/login-bg.webp"
+          alt=""
+          className="hidden lg:block absolute top-0 h-full w-auto max-w-none"
+          style={{
+            left: '20%', transform: 'translateX(-48.8%)',   // 48.8% = where the cross sits in the photo
+            maskImage: 'linear-gradient(to right, transparent, #000 30%, #000 70%, transparent)',
           }}
         />
         {/* Overlay — light at top so title reads over sky, darker at bottom for form */}
@@ -157,15 +171,16 @@ export default function Login() {
             <TitleImage />
             <div className="flex items-center justify-center gap-2 mt-1.5">
               <span className="text-xs font-semibold" style={{ color: 'rgba(255,255,255,0.7)' }}>暨</span>
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full"
+              <div className="flex items-center gap-2 px-4 py-2 rounded-full"
                 style={{ background: 'rgba(255,255,255,0.18)', backdropFilter: 'blur(6px)', border: '1px solid rgba(255,255,255,0.25)' }}>
                 <img
                   src="/grace-logo.png"
                   alt="Grace Conference"
-                  style={{ height: 30, maxWidth: 130 }}
+                  width={122}
+                  height={36}
                 />
-                <span className="text-[10px] font-semibold leading-tight shrink-0" style={{ color: 'rgba(255,255,255,0.9)' }}>
-                  Grace Conference<br />2026
+                <span className="text-sm font-bold leading-none shrink-0" style={{ color: '#0E0143' }}>
+                  2026
                 </span>
               </div>
             </div>

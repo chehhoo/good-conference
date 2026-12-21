@@ -4,11 +4,14 @@ import QRCode from 'react-qr-code'
 import { QrCode, Maximize2 } from 'lucide-react'
 import { useAuth } from '../auth-context'
 import BadgeOverlay from '../components/BadgeOverlay'
+import { useLang } from '../lang-context'
+import { personNames } from '../utils/personName'
 
 export default function MyQR() {
   usePageTitle('我的 QR 碼', 'My QR Code')
   const { person } = useAuth()
-  const displayName = person?.chineseName || (person ? `${person.firstName} ${person.lastName}` : '')
+  const { lang } = useLang()
+  const { name: displayName } = personNames(person, lang)
   const uid = person?.uid || (person ? String(person.id) : null)
   const [badgeOpen, setBadgeOpen] = useState(false)
   const openBadge = useCallback(() => setBadgeOpen(true), [])
@@ -40,7 +43,7 @@ export default function MyQR() {
           )}
 
           <div className="text-center">
-            <p className="text-lg font-black" style={{ color: 'var(--text)' }}>{displayName}</p>
+            <p translate="no" className="text-lg font-black" style={{ color: 'var(--text)' }}>{displayName}</p>
             <p className="text-xs mt-0.5" style={{ color: 'var(--text-dim)' }}>出示此碼給工作人員掃描 · Show to staff</p>
           </div>
 

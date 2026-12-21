@@ -7,6 +7,7 @@ import { scheduleApi, myApi, conferenceApi, linkedSpeakerIds, type CampSession, 
 import { useAuth } from '../auth-context'
 import { useLang } from '../lang-context'
 import BadgeOverlay from '../components/BadgeOverlay'
+import { personNames } from '../utils/personName'
 import { InstallBanner } from '../components/InstallBanner'
 import SpeakerSheet from '../components/SpeakerSheet'
 import { HotelCard } from '../components/HotelCard'
@@ -58,12 +59,11 @@ function todayFull() {
 export default function Dashboard() {
   usePageTitle('今日總覽', 'Dashboard')
   const { person } = useAuth()
-  const { t, primary, secondary } = useLang()
+  const { t, lang, primary, secondary } = useLang()
   const qc = useQueryClient()
   const navigate = useNavigate()
   const personId = person?.id ?? null
-  const displayName = person?.chineseName || (person ? `${person.firstName} ${person.lastName}` : '')
-  const engName = person?.chineseName ? `${person.firstName} ${person.lastName}` : ''
+  const { name: displayName, otherName } = personNames(person, lang)
   const uid = person?.uid || (person ? String(person.id) : null)
   const [badgeOpen, setBadgeOpen] = useState(false)
   const [nextSpeakerOpen, setNextSpeakerOpen] = useState(false)
@@ -223,10 +223,10 @@ export default function Dashboard() {
               </div>
             </div>
           </div>
-          <div className="text-5xl font-black tracking-tight leading-none mb-1 text-white" style={{ textWrap: 'balance' }}>
+          <div translate="no" className="text-5xl font-black tracking-tight leading-none mb-1 text-white" style={{ textWrap: 'balance' }}>
             {displayName}
           </div>
-          {engName && <div className="text-sm mb-0.5" style={{ color: 'rgba(236,241,255,0.6)' }}>{engName}</div>}
+          {otherName && <div translate="no" className="text-sm mb-0.5" style={{ color: 'rgba(236,241,255,0.6)' }}>{otherName}</div>}
           {me?.church && (
             <div className="text-xs mb-4 font-medium" style={{ color: 'rgba(236,241,255,0.45)' }}>
               {me.church.nameChn ?? me.church.nameEng}
