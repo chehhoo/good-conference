@@ -103,11 +103,11 @@ export function NotificationBell() {
               className="px-4 py-3 border-b last:border-b-0"
               style={{ borderColor: 'var(--border)' }}
             >
-              <p className="text-sm leading-snug" style={{ color: 'var(--text)' }}>
+              <p className="text-sm leading-snug whitespace-pre-wrap break-words" style={{ color: 'var(--text)' }}>
                 {primary(a.message, a.messageEng)}
               </p>
               {secondary(a.message, a.messageEng) && (
-                <p className="text-xs mt-1 leading-snug" style={{ color: 'var(--text-mid)' }}>
+                <p className="text-xs mt-1 leading-snug whitespace-pre-wrap break-words" style={{ color: 'var(--text-mid)' }}>
                   {secondary(a.message, a.messageEng)}
                 </p>
               )}
