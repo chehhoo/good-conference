@@ -4,6 +4,12 @@ import { mockAll } from '../fixtures/mock-api'
 test.use({ storageState: { cookies: [], origins: [] } })
 
 test.describe('Login page', () => {
+  test('asks phones not to translate the page', async ({ page }) => {
+    await page.goto('/login')
+    await expect(page.locator('html')).toHaveAttribute('translate', 'no')
+    await expect(page.locator('meta[name="google"]')).toHaveAttribute('content', 'notranslate')
+  })
+
   test('shows branding and email input', async ({ page }) => {
     await page.goto('/login')
     await expect(page.getByText(/Good Vessel/)).toBeVisible()
